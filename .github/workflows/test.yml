@@ -1,0 +1,18 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the in-page automated tests
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --dump-dom index.html > /tmp/dom.html
+          SUMMARY=$(grep -oE '[0-9]+ / [0-9]+ tests passed' /tmp/dom.html | head -1)
+          echo "Test summary: $SUMMARY"
+          PASS=$(echo "$SUMMARY" | cut -d' ' -f1)
+          TOTAL=$(echo "$SUMMARY" | cut -d' ' -f3)
+          test -n "$PASS" && test "$PASS" = "$TOTAL"
