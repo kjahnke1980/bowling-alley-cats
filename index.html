@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bowling Alley Cats — Step 17: Bowler Stance — 5 Frames, One Venue</title>
+<title>Bowling Alley Cats — Step 18: Pins Overhaul — 5 Frames, One Venue</title>
 <style>
   body{font-family:system-ui,sans-serif;background:#f5f1e8;color:#17243a;margin:0;padding:20px}
   main{max-width:960px;margin:0 auto}
@@ -33,8 +33,8 @@
 </head>
 <body>
 <main>
-<h1>Bowling Alley Cats — Step 17: Bowler Stance — 5 Frames, One Venue</h1>
-<p class="sub">Dev Hub — Steps 1–7 carried over unchanged (scoring, input, physics, exact YAML, 30s timer at every venue, alley reskin, 5-frame launch clean). Step 9: the dog bowler is in the frame at the foul line, actually releasing the cat ball. Sprites rendered 2026-12-07 (Brutus, Biscuit, Dash — clean transparent PNGs). Step 10: the Uptown venue uses the bottle-free Uptown concept art as its backdrop — the code-drawn wall, lamps and neon sign are skipped for Uptown only; the lane, pins, dog and ball are unchanged. Step 11: Uptown composition fix from Kenneth's dogs-in-frame image — the painted lane IS the lane (no opaque fill), the pins sit on the painted rack (y 398-470), the painted dogs are the bowlers (no code sprite for Uptown), the ball exits just past the pins. Other venues unchanged. Step 12: bowler physics — each dog bowls differently (Brutus power +8% pin impulse, Biscuit hook 1.65x spin, Dash speed 1.03x with drift); PHYSICS, scoring, pins and frames unchanged. Step 13: no-cat dog sprites — the dogs no longer hold a cat, so the only cat on screen is the game ball; front-facing Brutus and Biscuit, side-running Dash. Step 14: one painted backdrop per venue — Greasy Spoon, Neighborhood, Uptown (new cat-free cartoon dogs), City Club, Park Avenue (classier) — all bottle-free 900x720 art, the game draws the pins on each painted rack; the painted lane IS the lane, so it reads as flat ground, not a ramp going up. Step 15: the cat ball gets a real face — ears, eyes, nose, whiskers, and breed markings (tuxedo muzzle, calico patches, tabby stripes) — plus a contact shadow and a forward tumble, so it rolls down the lane instead of floating like a curling stone. Step 16: the dogs turn around — rear three-quarter sprites face down the lane (Brutus, Biscuit, Dash), so the bowler reads as a bowler instead of staring back at the camera. Uptown's painted dogs still face the camera — they are in the backdrop art, not live sprites. Step 17: the dogs take a real bowler's release stance from behind (leaning forward, bowling arm low, hand under the ball, balance arm out, trailing leg back), referenced from photos of bowlers at the foul line — so the ball reads as released, not clutched to the chest. The cat stays the star: the ball is drawn on top with its face fully visible, the hand only supports it from below.</p>
+<h1>Bowling Alley Cats — Step 18: Pins Overhaul — 5 Frames, One Venue</h1>
+<p class="sub">Dev Hub — Steps 1–7 carried over unchanged (scoring, input, physics, exact YAML, 30s timer at every venue, alley reskin, 5-frame launch clean). Step 9: the dog bowler is in the frame at the foul line, actually releasing the cat ball. Sprites rendered 2026-12-07 (Brutus, Biscuit, Dash — clean transparent PNGs). Step 10: the Uptown venue uses the bottle-free Uptown concept art as its backdrop — the code-drawn wall, lamps and neon sign are skipped for Uptown only; the lane, pins, dog and ball are unchanged. Step 11: Uptown composition fix from Kenneth's dogs-in-frame image — the painted lane IS the lane (no opaque fill), the pins sit on the painted rack (y 398-470), the painted dogs are the bowlers (no code sprite for Uptown), the ball exits just past the pins. Other venues unchanged. Step 12: bowler physics — each dog bowls differently (Brutus power +8% pin impulse, Biscuit hook 1.65x spin, Dash speed 1.03x with drift); PHYSICS, scoring, pins and frames unchanged. Step 13: no-cat dog sprites — the dogs no longer hold a cat, so the only cat on screen is the game ball; front-facing Brutus and Biscuit, side-running Dash. Step 14: one painted backdrop per venue — Greasy Spoon, Neighborhood, Uptown (new cat-free cartoon dogs), City Club, Park Avenue (classier) — all bottle-free 900x720 art, the game draws the pins on each painted rack; the painted lane IS the lane, so it reads as flat ground, not a ramp going up. Step 15: the cat ball gets a real face — ears, eyes, nose, whiskers, and breed markings (tuxedo muzzle, calico patches, tabby stripes) — plus a contact shadow and a forward tumble, so it rolls down the lane instead of floating like a curling stone. Step 16: the dogs turn around — rear three-quarter sprites face down the lane (Brutus, Biscuit, Dash), so the bowler reads as a bowler instead of staring back at the camera. Uptown's painted dogs still face the camera — they are in the backdrop art, not live sprites. Step 17: the dogs take a real bowler's release stance from behind (leaning forward, bowling arm low, hand under the ball, balance arm out, trailing leg back), referenced from photos of bowlers at the foul line — so the ball reads as released, not clutched to the chest. The cat stays the star: the ball is drawn on top with its face fully visible, the hand only supports it from below. Step 18: the pins get a complete overhaul — a perspective rack of ten real milk bottles (big at the front, smaller toward the back, each with a body, shoulders, neck and cap), tipping around their base, wobbling on glancing hits, scattering forward and stopping dead instead of skating forever, with a pit at the far end of the lane.</p>
 
 <h2>Exact config from the spec (v3, 21-Oct-2025)</h2>
 <pre>game:
@@ -53,8 +53,9 @@
 <li><b>Constants:</b> <code>pinMass 1.59 · ballRestitution 0.31 · pinRestitution 0.24 · laneFriction 14 · gutterFriction 86 · pinDrag 3.15 · hookScale 54</code>. Ball mass = cat weight in lb × 0.453592. Ball radius 27.</li>
 <li><b>Ball:</b> friction slows it every step — 14/s on the lane, 86/s in the gutter. Hook adds sideways speed on the dry part of the lane: <code>vx += spin × 54 × dry² × dt</code>, where <code>dry = clamp((420 − y) / 285, 0, 1)</code> and <code>spin = cat curve × 160</code>.</li>
 <li><b>Gutter:</b> if the ball's edge crosses the lane edge it is in the gutter. The gutter pulls it to the gutter line and it cannot hit bottles. A throw is lost when it goes in the gutter.</li>
-<li><b>Ball → bottle:</b> circle collision, ball radius + 10. Impulse uses ball restitution 0.31. A bottle falls when the impulse is over 18 — or if it was already down. Fallen bottles get velocity and spin, and slide with drag.</li>
-<li><b>Bottle → bottle:</b> fallen bottles collide with standing ones (distance &lt; 20). Impulse uses pin restitution 0.24. An impulse over 10 knocks both bottles down — that is how chain reactions and strikes happen.</li>
+<li><b>Ball → bottle:</b> circle collision, ball radius + that bottle's own radius (10 at the front row, 5.8 at the back). Impulse uses ball restitution 0.31. A bottle falls when the impulse is over 18 — or if it was already down. Fallen bottles tip around their base toward their travel direction, scatter forward and sideways (never back at the bowler — backward speed capped at 50 and damped hard), and stop once slow (under 13). Pin speed capped at 420. No random spin — spin comes from the impact offset, capped.</li>
+<li><b>Bottle → bottle:</b> fallen bottles collide with standing ones (distance &lt; their two radii). Impulse uses pin restitution 0.24. An impulse over 10 knocks both bottles down — that is how chain reactions and strikes happen. A glancing impulse of 4–10 makes a standing bottle wobble instead of falling.</li>
+<li><b>Pit:</b> a fallen bottle that slides past the lane's far end (y &lt; laneTop − 6) is gone — no more ricochets off invisible walls. Bottles may slide into the gutter and stop at a soft gutter-edge line.</li>
 <li><b>Settle:</b> the roll ends 820 ms after the ball leaves the lane (top, speed under 42, or 4.3 s). Bottles knocked down that roll are counted, then the score updates.</li>
 <li><b>What physics hands back to scoring:</b> one number per roll — bottles knocked down (0–10). Physics never touches the score itself.</li>
 </ul></div>
@@ -152,12 +153,17 @@ VENUE_ART_IMGS['Uptown Bowl']=uptownImg;
 function venueArtImg(v){ return (v&&VENUE_ART_IMGS[v.name])||null; }
 function hasArt(v){ const im=v&&venueArtImg(v); return !!(im&&im.complete&&im.naturalWidth>0); }
 // Step 14: pins sit on each venue's painted rack (measured from the 900x720 art); laneTop is the painted lane's far end.
-const VENUE_PIN_LAYOUTS={
-'Greasy Spoon Alley':[[450,474],[438,450],[462,450],[426,426],[450,426],[474,426],[414,402],[438,402],[462,402],[486,402]],
-'Neighborhood Lanes':[[450,460],[438,436],[462,436],[426,412],[450,412],[474,412],[414,388],[438,388],[462,388],[486,388]],
-'Uptown Bowl':null,
-'City Club':[[450,502],[438,478],[462,478],[426,454],[450,454],[474,454],[414,430],[438,430],[462,430],[486,430]],
-'Park Avenue Alley':[[450,440],[438,416],[462,416],[426,392],[450,392],[474,392],[414,368],[438,368],[462,368],[486,368]]};
+// Step 18: pins overhaul — a computed perspective rack replaces the old flat layouts.
+// Head-pin y is UNCHANGED per venue (measured from the painted art). Rows shrink
+// toward the back (scale 1.00 / 0.84 / 0.70 / 0.58) with gaps 25 / 20 / 16, so ten
+// distinct milk bottles read in perspective instead of one white blob.
+const VENUE_HEAD_Y={'Greasy Spoon Alley':474,'Neighborhood Lanes':460,'Uptown Bowl':470,'City Club':502,'Park Avenue Alley':440};
+const PIN_ROW_SCALE=[1,0.84,0.70,0.58];
+const PIN_ROW_OFF=[0,-25,-45,-61];
+const PIN_ROW_COLS=[[0],[-0.5,0.5],[-1,0,1],[-1.5,-0.5,0.5,1.5]];
+function rackFor(venueName){ const hy=VENUE_HEAD_Y[venueName]; const out=[];
+  for(let r=0;r<4;r++) for(const c of PIN_ROW_COLS[r]) out.push({x:450+c*34*PIN_ROW_SCALE[r],y:hy+PIN_ROW_OFF[r],r:10*PIN_ROW_SCALE[r],scale:PIN_ROW_SCALE[r],row:r});
+  return out; }
 const VENUE_LANE_TOP={'Greasy Spoon Alley':402,'Neighborhood Lanes':388,'Uptown Bowl':400,'City Club':430,'Park Avenue Alley':368};
 const DOG_DRAW_H=175; // Step 14: live dog drawn to scale in frame — feet at y 705, head at 530, clears every painted rack (lowest head-pin bottom edge is 524, City Club).
 let dogDrawn=null, releaseAt=0, reaction=null, reactionAt=0, flashText='', flashUntil=0;
@@ -203,29 +209,40 @@ function bowlerRelease(breed,ball,aimX,power,fixedDrift){
   if(breed.bonus==='curve'&&Math.abs(spin)<.2) spin=(aimX>455?-1:1)*mods.bonusSpin;
   return {vx:dx*170+drift+stridePull,vy:-releaseSpeed,spin:spin,loftTimer:mods.loftDuration,loftFrictionMult:mods.loftFrictionMult,impactMult:mods.impactMult};
 }
-const pinLayout=[[450,180],[427,158],[473,158],[404,138],[450,138],[496,138],[381,120],[427,120],[473,120],[519,120]];
-// Step 11: Uptown pins sit on the painted rack in Kenneth's image (measured 402-493 x 396-472 in the 900x720 crop).
-const UPTOWN_PIN_LAYOUT=[[450,470],[438,446],[462,446],[426,422],[450,422],[474,422],[414,398],[438,398],[462,398],[486,398]];
-const pinLayoutFor=()=>{ if(!selectedVenue) return pinLayout; if(selectedVenue.name==='Uptown Bowl') return UPTOWN_PIN_LAYOUT; return VENUE_PIN_LAYOUTS[selectedVenue.name]||pinLayout; };
+// Step 18: the rack is computed per venue (rackFor); the old flat pinLayout and
+// UPTOWN_PIN_LAYOUT constants are gone. Uptown back row is now y 409 (was 398).
+const pinLayoutFor=()=>rackFor(selectedVenue?selectedVenue.name:'Greasy Spoon Alley');
 function laneBounds(y){ const t=Math.max(0,Math.min(1,(y-58)/662));
   const lt=(selectedVenue&&VENUE_LANE_TOP[selectedVenue.name]!==undefined)?VENUE_LANE_TOP[selectedVenue.name]:null;
   if(lt!==null){ const u=Math.max(0,Math.min(1,(y-lt)/(720-lt))); return {l:380-230*u,r:520+230*u}; }
   return {l:338-320*t,r:562+320*t}; }
 let pins=[], ballState={}, knockedThisRoll=0, throwStarted=0, lastTime=0;
-function resetPins(){ pins=pinLayoutFor().map((p,i)=>({x:p[0],y:p[1],vx:0,vy:0,angle:0,spin:0,fall:0,down:false,id:i})); }
+function resetPins(){ pins=pinLayoutFor().map((p,i)=>({x:p.x,y:p.y,r:p.r,scale:p.scale,row:p.row,vx:0,vy:0,angle:0,spin:0,fall:0,down:false,gone:false,wobble:0,wobbleT:0,tipDir:1,id:i})); }
 function markPinDown(p){ if(p.down) return; p.down=true; p.fall=.03; knockedThisRoll++; document.getElementById('knockedOut').textContent=knockedThisRoll; }
 function resolveBallPins(){
   if(ballState.gone||ballState.inGutter) return;
   const invBall=1/ballState.mass, invPin=1/PHYSICS.pinMass;
   pins.forEach(p=>{
-    let dx=p.x-ballState.x, dy=p.y-ballState.y, d=Math.hypot(dx,dy), minDist=ballState.r+10;
+    if(p.gone) return;
+    let dx=p.x-ballState.x, dy=p.y-ballState.y, d=Math.hypot(dx,dy), minDist=ballState.r+p.r;
     if(d>=minDist) return; if(d<.001){ dx=0; dy=-1; d=1; }
     const nx=dx/d, ny=dy/d, rel=(p.vx-ballState.vx)*nx+(p.vy-ballState.vy)*ny;
     if(rel<0){
       const impulse=-(1+PHYSICS.ballRestitution)*rel/(invBall+invPin);
       const effImpulse=impulse*(ballState.impactMult||1);
       ballState.vx-=impulse*nx*invBall; ballState.vy-=impulse*ny*invBall;
-      if(p.down||effImpulse>18){ markPinDown(p); p.vx+=effImpulse*nx*invPin; p.vy+=effImpulse*ny*invPin; p.spin+=(ballState.vx*ny-ballState.vy*nx)*.005+(Math.random()-.5)*1.8; }
+      if(p.down||effImpulse>18){ markPinDown(p); p.vx+=effImpulse*nx*invPin; p.vy+=effImpulse*ny*invPin;
+        // Step 18: scatter bias — a little extra forward and away from the ball,
+        // so pins fly into their neighbours instead of straight back.
+        p.vy-=effImpulse*invPin*0.08; p.vx+=Math.sign(p.x-ballState.x||1)*effImpulse*invPin*0.06;
+        // Step 18: never back at the bowler — backward speed capped at 50.
+        if(p.vy>50) p.vy=50;
+        // Step 18: pin speed cap.
+        const sp=Math.hypot(p.vx,p.vy); if(sp>420){ p.vx*=420/sp; p.vy*=420/sp; }
+        // Step 18: spin from the impact offset only, capped — the random spin is gone.
+        p.spin=Math.max(-6,Math.min(6,p.spin+(ballState.vx*ny-ballState.vy*nx)*.005));
+        p.tipDir=(p.vx!==0)?Math.sign(p.vx):(nx>=0?1:-1);
+      }
     }
     const overlap=minDist-d;
     if(overlap>0){ const share=p.down?invBall/(invBall+invPin):1; ballState.x-=nx*overlap*share; ballState.y-=ny*overlap*share; if(p.down){ p.x+=nx*overlap*(1-share); p.y+=ny*overlap*(1-share); } }
@@ -233,22 +250,51 @@ function resolveBallPins(){
 }
 function resolvePinPairs(){
   for(let i=0;i<pins.length;i++) for(let j=i+1;j<pins.length;j++){
-    const a=pins[i], b=pins[j]; if(!a.down&&!b.down) continue;
-    let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy); if(d>=20) continue; if(d<.001){ dx=1; dy=0; d=1; }
+    const a=pins[i], b=pins[j]; if(a.gone||b.gone) continue; if(!a.down&&!b.down) continue;
+    let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy); const minDist=a.r+b.r; if(d>=minDist) continue; if(d<.001){ dx=1; dy=0; d=1; }
     const nx=dx/d, ny=dy/d, rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
     if(rel<0){
       const impulse=-(1+PHYSICS.pinRestitution)*rel/(2/PHYSICS.pinMass);
+      const aWasDown=a.down, bWasDown=b.down;
       if(impulse>10){ markPinDown(a); markPinDown(b); }
+      else if(impulse>4){ // Step 18: glancing hit — a standing bottle wobbles, it does not fall.
+        if(!a.down){ a.wobble=Math.min(0.35,impulse*0.03); a.wobbleT=0; }
+        if(!b.down){ b.wobble=Math.min(0.35,impulse*0.03); b.wobbleT=0; }
+      }
       if(a.down){ a.vx-=impulse*nx/PHYSICS.pinMass; a.vy-=impulse*ny/PHYSICS.pinMass; a.spin-=impulse*.003; }
       if(b.down){ b.vx+=impulse*nx/PHYSICS.pinMass; b.vy+=impulse*ny/PHYSICS.pinMass; b.spin+=impulse*.003; }
+      if(a.down&&!aWasDown) a.tipDir=(a.vx!==0)?Math.sign(a.vx):(nx>=0?1:-1);
+      if(b.down&&!bWasDown) b.tipDir=(b.vx!==0)?Math.sign(b.vx):(nx>=0?1:-1);
     }
-    const overlap=20-d; if(overlap>0){ if(a.down){ a.x-=nx*overlap*.5; a.y-=ny*overlap*.5; } if(b.down){ b.x+=nx*overlap*.5; b.y+=ny*overlap*.5; } }
+    const overlap=minDist-d; if(overlap>0){ if(a.down){ a.x-=nx*overlap*.5; a.y-=ny*overlap*.5; } if(b.down){ b.x+=nx*overlap*.5; b.y+=ny*overlap*.5; } }
   }
 }
 function integratePins(dt){
-  const damp=Math.exp(-PHYSICS.pinDrag*dt);
-  pins.forEach(p=>{ if(!p.down) return; p.x+=p.vx*dt; p.y+=p.vy*dt; p.angle+=p.spin*dt; p.fall=Math.min(1,p.fall+dt*4.2); p.vx*=damp; p.vy*=damp; p.spin*=Math.exp(-2.4*dt);
-    const edge=laneBounds(p.y); if(p.x<edge.l-15){ p.x=edge.l-15; p.vx=Math.abs(p.vx)*.28; } if(p.x>edge.r+15){ p.x=edge.r+15; p.vx=-Math.abs(p.vx)*.28; } });
+  const laneTop=(selectedVenue&&VENUE_LANE_TOP[selectedVenue.name]!==undefined)?VENUE_LANE_TOP[selectedVenue.name]:58;
+  pins.forEach(p=>{
+    if(p.gone) return;
+    if(p.wobble>0){ p.wobbleT+=dt; p.wobble*=Math.exp(-3*dt); if(p.wobble<0.005) p.wobble=0; }
+    if(!p.down) return;
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.angle+=p.spin*dt; p.fall=Math.min(1,p.fall+dt*4.2);
+    // Step 18: two-stage drag — normal while tipping, ~2.5x once flat (fall > 0.6).
+    // PHYSICS.pinDrag itself is untouched (the Step 12 guard still holds).
+    const drag=p.fall>0.6?PHYSICS.pinDrag*2.5:PHYSICS.pinDrag;
+    const damp=Math.exp(-drag*dt);
+    p.vx*=damp; p.vy*=damp;
+    // Step 18: backward motion (toward the bowler) damps out fast.
+    if(p.vy>0) p.vy*=Math.exp(-6*dt);
+    // Step 18: pin speed cap.
+    const sp=Math.hypot(p.vx,p.vy); if(sp>420){ p.vx*=420/sp; p.vy*=420/sp; }
+    p.spin*=Math.exp(-(p.fall>0.6?8:2.4)*dt);
+    // Step 18: stop threshold — a slow bottle stops instead of creeping forever.
+    if(Math.hypot(p.vx,p.vy)<13){ p.vx=0; p.vy=0; }
+    // Step 18: pit — a fallen bottle past the lane's far end is gone.
+    if(p.y<laneTop-6){ p.gone=true; p.vx=0; p.vy=0; }
+    // Step 18: soft gutter-edge stop — no more ricochets off invisible walls.
+    const edge=laneBounds(p.y);
+    if(p.x<edge.l-25){ p.x=edge.l-25; if(p.vx<0) p.vx=0; }
+    if(p.x>edge.r+25){ p.x=edge.r+25; if(p.vx>0) p.vx=0; }
+  });
 }
 // One physics step. Returns 'rolling' or 'settled'. Same code drives the live game and the tests.
 function stepSim(dt, now){
@@ -349,11 +395,26 @@ const CAT_FACE={
   tabby:{base:'#a7784e',light:'#c09064',patch:null,stripes:'#6b4a2a',muzzle:null}};
 // ---- Drawing ----
 function drawPin(p){
-  ctx.save(); ctx.translate(p.x,p.y);
-  const s=hasArt(selectedVenue)?1.35:1; ctx.scale(s,s);
-  if(p.down){ ctx.rotate(p.angle*.6); ctx.globalAlpha=1-p.fall*.35; }
-  ctx.fillStyle='#eef6ed'; ctx.beginPath(); ctx.roundRect(-8,-11,16,27,5); ctx.fill();
-  if(hasArt(selectedVenue)){ ctx.fillStyle='#d85a43'; ctx.fillRect(-8,-2,16,5); } else { ctx.fillStyle='#d85a43'; ctx.font='900 7px sans-serif'; ctx.textAlign='center'; ctx.fillText('MILK',0,8); }
+  if(p.gone) return;
+  const h=34*p.scale, w=h*0.55; // Step 18: real milk-bottle proportions, scaled by row
+  ctx.save();
+  ctx.translate(p.x,p.y+h/2); // base at the origin, so a fallen bottle tips around its base
+  if(p.down){ ctx.rotate((p.tipDir||1)*p.fall*(Math.PI/2*0.88)); } // Step 18: tip ~79 deg toward travel, driven by fall
+  else if(p.wobble>0.005){ ctx.rotate(Math.sin(p.wobbleT*22)*p.wobble); } // Step 18: wobble oscillates around the base
+  ctx.fillStyle='#eef6ed';
+  ctx.strokeStyle='rgba(30,40,30,.25)'; ctx.lineWidth=Math.max(1,h*0.04);
+  ctx.beginPath(); // body, shoulders, neck — base at (0,0), top at -h
+  ctx.moveTo(-w/2,-h*0.60);
+  ctx.lineTo(-w/2,-h*0.10); ctx.quadraticCurveTo(-w/2,0,-w*0.32,0); ctx.lineTo(w*0.32,0); ctx.quadraticCurveTo(w/2,0,w/2,-h*0.10);
+  ctx.lineTo(w/2,-h*0.60);
+  ctx.lineTo(w*0.20,-h*0.80); ctx.lineTo(w*0.20,-h*0.86);
+  ctx.lineTo(-w*0.20,-h*0.86); ctx.lineTo(-w*0.20,-h*0.80);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#d8a24a'; // cap
+  ctx.beginPath(); ctx.roundRect(-w*0.24,-h*0.97,w*0.48,h*0.13,Math.max(1,h*0.02)); ctx.fill();
+  ctx.fillStyle='#d85a43'; ctx.fillRect(-w/2,-h*0.34,w,h*0.09); // red band, kept from the old pins
+  ctx.fillStyle='rgba(255,255,255,.5)'; ctx.fillRect(-w*0.28,-h*0.55,w*0.10,h*0.42); // glass sheen
+  if(!hasArt(selectedVenue)){ ctx.fillStyle='#d85a43'; ctx.font=`900 ${Math.max(6,h*0.2)}px sans-serif`; ctx.textAlign='center'; ctx.fillText('MILK',0,-h*0.40); }
   ctx.restore();
 }
 function draw(){
@@ -390,6 +451,15 @@ function draw(){
   ctx.save(); ctx.shadowColor=v.signColor; ctx.shadowBlur=18; ctx.fillStyle=v.signColor;
   ctx.font='900 34px sans-serif'; ctx.textAlign='center'; ctx.fillText(v.sign,450,100); ctx.restore();
   }
+  // Step 18: subtle pin deck under the rack — darker wood trapezoid following the lane.
+  if(artVenue){
+    const deckTop=VENUE_LANE_TOP[v.name]-8, deckBottom=pinLayoutFor()[0].y+18;
+    const dkT=laneBounds(deckTop), dkB=laneBounds(deckBottom);
+    ctx.beginPath(); ctx.moveTo(dkT.l,deckTop); ctx.lineTo(dkT.r,deckTop); ctx.lineTo(dkB.r,deckBottom); ctx.lineTo(dkB.l,deckBottom); ctx.closePath();
+    ctx.fillStyle='rgba(122,74,44,.22)'; ctx.fill();
+    ctx.strokeStyle='rgba(90,50,30,.45)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(dkT.l,deckTop); ctx.lineTo(dkT.r,deckTop); ctx.stroke();
+  }
   pins.forEach(drawPin);
   // Step 9: the dog bowler in the frame — Step 11/14: skipped for Uptown, the painted dogs are the bowlers.
   const spr=spriteFor(breed.id);
@@ -409,7 +479,7 @@ function draw(){
   if(paintedDogs&&flashText&&performance.now()<flashUntil){ ctx.save(); ctx.font='900 26px sans-serif'; ctx.textAlign='center'; const tw=ctx.measureText(flashText).width+28;
     ctx.fillStyle='#fffdf8'; ctx.strokeStyle='#e85f43'; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect(450-tw/2,368,tw,42,12); ctx.fill(); ctx.stroke();
     ctx.fillStyle='#e85f43'; ctx.fillText(flashText,450,397); ctx.restore(); }
-  if(state==='aim'){ const target=hookTarget(aimX,ball.curve); const hpY=pinLayoutFor()[0][1]; const tgtY=artVenue?hpY:205, ctlY=artVenue?hpY+100:390; ctx.save(); ctx.strokeStyle='rgba(255,255,255,.78)'; ctx.setLineDash([10,10]); ctx.lineWidth=3;
+  if(state==='aim'){ const target=hookTarget(aimX,ball.curve); const hpY=pinLayoutFor()[0].y; const tgtY=artVenue?hpY:205, ctlY=artVenue?hpY+100:390; ctx.save(); ctx.strokeStyle='rgba(255,255,255,.78)'; ctx.setLineDash([10,10]); ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(ballState.x,ballState.y-34); ctx.quadraticCurveTo((ballState.x+aimX)/2,ctlY,target,tgtY); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.moveTo(target,tgtY-15); ctx.lineTo(target-8,tgtY+1); ctx.lineTo(target+8,tgtY+1); ctx.fill(); ctx.restore(); }
   if(!ballState.gone){
@@ -481,7 +551,7 @@ $('breedRow').addEventListener('click',e=>{ const b=e.target.closest('button'); 
 $('catRow').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ball=balls.find(x=>x.id===b.dataset.id); [...$('catRow').children].forEach(c=>c.classList.toggle('sel',c===b)); draw(); });
 $('venueRow').innerHTML=VENUES.map(v=>`<button data-id="${v.name}" class="${v.name===selectedVenue.name?'sel':''}">${v.name} · ${v.grade}</button>`).join('');
 $('venueRow').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; selectedVenue=VENUES.find(x=>x.name===b.dataset.id); [...$('venueRow').children].forEach(c=>c.classList.toggle('sel',c===b)); frames=Array.from({length:FRAME_COUNT},()=>[]); cur=0; done=false; $('log').innerHTML='No throws yet.'; throwCount=0; $('message').textContent=''; resetPins(); resetBall(); renderScore(); });
-window.__bacPhysics={PHYSICS,BOWLER_MODS,bowlerRelease,bowlerDrift,VENUES,venueForFrame,venueTimerForFrame,laneBounds,simulateThrow,stepSim,resolveBallPins,resolvePinPairs,scoreOf,swipePower,aimStepFor,
+window.__bacPhysics={PHYSICS,BOWLER_MODS,bowlerRelease,bowlerDrift,VENUES,venueForFrame,venueTimerForFrame,laneBounds,rackFor,VENUE_HEAD_Y,simulateThrow,stepSim,resolveBallPins,resolvePinPairs,scoreOf,swipePower,aimStepFor,
   state:()=>({state,aimX,frame:cur,total:scoreOf(frames),breed:breed.id,ball:ball.id,knocked:knockedThisRoll,pinsUp:pins.filter(p=>!p.down).length,venue:venueForFrame(cur).name,venueTimer:venueTimerForFrame(cur),venueSign:venueForFrame(cur).sign,dogDrawn,spritesReady}),ball:()=>({x:ballState.x,y:ballState.y,angle:ballState.angle,gone:ballState.gone,r:ballState.r})};
 resetPins(); renderScore(); resetBall();
 
@@ -562,8 +632,8 @@ add('Step 11 — Uptown art image object exists', uptownImg instanceof Image?1:0
 add('Step 11 — Uptown venue is grade B', (VENUES[2].name==='Uptown Bowl'&&VENUES[2].grade==='B')?1:0, 1);
 selectedVenue=VENUES[2];
 add('Step 11 — selecting Uptown sets venueForFrame', venueForFrame(0).name, 'Uptown Bowl');
-add('Step 11 — Uptown pins use the painted rack (head pin y 470)', pinLayoutFor()[0][1], 470);
-add('Step 11 — Uptown pins use the painted rack (back row y 398)', pinLayoutFor()[6][1], 398);
+add('Step 11 — Uptown pins use the painted rack (head pin y 470)', pinLayoutFor()[0].y, 470);
+add('Step 18 — Uptown pins use the painted rack (back row now y 409, was 398)', pinLayoutFor()[6].y, 409);
 add('Step 11 — Uptown pins are 10', pinLayoutFor().length, 10);
 resetPins();
 add('Step 11 — resetPins under Uptown puts head pin at y 470', pins[0].y, 470);
@@ -635,13 +705,13 @@ add('Step 14 — all five venue art images exist', VENUES.every(v=>venueArtImg(v
 add('Step 14 — Uptown art is now the cat-free version (still a JPEG data URI)', UPTOWN_ART.indexOf('data:image/jpeg;base64,')===0?1:0, 1);
 VENUES.forEach(v=>{ selectedVenue=v;
 add(`Step 14 — ${v.name} pins are 10`, pinLayoutFor().length, 10);
-add(`Step 14 — ${v.name} head pin sits on its painted rack`, pinLayoutFor()[0][1], (v.name==='Uptown Bowl'?UPTOWN_PIN_LAYOUT:VENUE_PIN_LAYOUTS[v.name])[0][1]);
-add(`Step 14 — ${v.name} head pin is inside the lane at its y`, (pinLayoutFor()[0][0]>laneBounds(pinLayoutFor()[0][1]).l&&pinLayoutFor()[0][0]<laneBounds(pinLayoutFor()[0][1]).r)?1:0, 1);
+add(`Step 14 — ${v.name} head pin sits on its painted rack`, pinLayoutFor()[0].y, rackFor(v.name)[0].y);
+add(`Step 14 — ${v.name} head pin is inside the lane at its y`, (pinLayoutFor()[0].x>laneBounds(pinLayoutFor()[0].y).l&&pinLayoutFor()[0].x<laneBounds(pinLayoutFor()[0].y).r)?1:0, 1);
 add(`Step 14 — ${v.name} lane top is its painted far end`, laneBounds(VENUE_LANE_TOP[v.name]).l, 380);
 });
 selectedVenue=VENUES[0]; resetPins();
 add('Step 14 — back on Greasy Spoon after the venue sweep', venueForFrame(0).name, 'Greasy Spoon Alley');
-add('Step 14 — live dog drawn to scale clears every painted rack (head below lowest pin)', VENUES.every(v=>{ const hp=(v.name==='Uptown Bowl'?UPTOWN_PIN_LAYOUT:VENUE_PIN_LAYOUTS[v.name])[0][1]; return (705-DOG_DRAW_H)>hp+22; })?1:0, 1);
+add('Step 14 — live dog drawn to scale clears every painted rack (head below lowest pin)', VENUES.every(v=>{ const hp=rackFor(v.name)[0].y; return (705-DOG_DRAW_H)>hp+22; })?1:0, 1);
 VENUES.forEach(v=>{ selectedVenue=v; resetPins(); let st=0; for(let i=0;i<5;i++){ if(simulateThrow({aim:450,power:1,breed:'bulldog',ball:'tabby',drift:0}).knocked===10) st++; } add(`Step 14 — ${v.name} centre throw strikes at least 4 of 5`, st, st, st>=4); });
 selectedVenue=VENUES[0]; resetPins();
 
@@ -673,6 +743,53 @@ add('Step 17 — dog still drawn to scale (175px)', DOG_DRAW_H, 175);
 add('Step 17 — bowling hand sits under the ball for every breed', ['bulldog','beagle','greyhound'].every(id=>{ const w=175*({bulldog:1058/1005,beagle:1244/1026,greyhound:1062/1578})[id]; const hx=450+({bulldog:0.86,beagle:0.28,greyhound:0.91}[id]-DOG_HAND_X[id])*w; return Math.abs(hx-450)<=30; })?1:0, 1);
 add('Step 17 — Biscuit drops 12px so her fingers show below the ball', DOG_DY.beagle, 12);
 add('Step 17 — Dash drops 10px so his pads show below the ball', DOG_DY.greyhound, 10);
+
+// Step 18 — pins overhaul (2026-12-10): perspective rack, real bottle drawing,
+// tip / wobble / scatter / pit physics. Head-pin y is UNCHANGED per venue.
+selectedVenue=VENUES[0]; resetPins();
+add('Step 18 — rackFor is a function', typeof rackFor, 'function');
+add('Step 18 — head-pin y unchanged per venue', VENUES.map(v=>rackFor(v.name)[0].y).join(','), '474,460,470,502,440');
+add('Step 18 — Uptown back row is now y 409 (was 398)', rackFor('Uptown Bowl')[6].y, 409);
+add('Step 18 — every venue rack has 10 pins', VENUES.every(v=>rackFor(v.name).length===10)?1:0, 1);
+add('Step 18 — row heights shrink toward the back (474/449/429/413)', [0,1,2,3].map(r=>rackFor('Greasy Spoon Alley').filter(p=>p.row===r)[0].y).join(','), '474,449,429,413');
+add('Step 18 — row gaps shrink toward the back (25/20/16)', (()=>{ const ys=[0,1,2,3].map(r=>rackFor('Greasy Spoon Alley').filter(p=>p.row===r)[0].y); return [ys[0]-ys[1],ys[1]-ys[2],ys[2]-ys[3]].join(','); })(), '25,20,16');
+add('Step 18 — pin scale shrinks with depth (1/.84/.70/.58)', [0,1,3,6].map(i=>rackFor('Greasy Spoon Alley')[i].scale).join(','), '1,0.84,0.7,0.58');
+add('Step 18 — pin radius shrinks with depth (10/8.4/7/5.8)', [0,1,3,6].map(i=>rackFor('Greasy Spoon Alley')[i].r).join(','), '10,8.4,7,5.8');
+add('Step 18 — back-row neighbours are 19.7px apart', Math.round((rackFor('Greasy Spoon Alley')[7].x-rackFor('Greasy Spoon Alley')[6].x)*10)/10, 19.7);
+const rackGapMin=(()=>{ const rk=rackFor('Greasy Spoon Alley'); let m=1e9; for(let i=0;i<rk.length;i++) for(let j=i+1;j<rk.length;j++){ const g=Math.hypot(rk[i].x-rk[j].x,rk[i].y-rk[j].y)-(34*rk[i].scale*0.55+34*rk[j].scale*0.55)/2; if(g<m) m=g; } return m; })();
+add('Step 18 — narrowest gap between two bottles is over 4px', Math.round(rackGapMin*10)/10, Math.round(rackGapMin*10)/10, rackGapMin>4);
+add('Step 18 — resetPins carries per-pin radius, scale and row', pins.every(p=>p.r>0&&p.scale>0&&p.row!==undefined)?1:0, 1);
+// tip direction + speed cap, via controlled ball hits on the head pin
+resetPins(); ballState={x:430,y:490,vx:100,vy:-600,r:27,angle:0,mass:8.16,spin:0,inGutter:false,gone:false}; knockedThisRoll=0; resolveBallPins();
+add('Step 18 — hit from the left tips the head pin right (tipDir 1)', pins[0].tipDir, 1);
+add('Step 18 — hit from the left keeps pin speed at the 420 cap', Math.round(Math.hypot(pins[0].vx,pins[0].vy)), 420);
+resetPins(); ballState={x:470,y:490,vx:-100,vy:-600,r:27,angle:0,mass:8.16,spin:0,inGutter:false,gone:false}; knockedThisRoll=0; resolveBallPins();
+add('Step 18 — hit from the right tips the head pin left (tipDir -1)', pins[0].tipDir, -1);
+// backward-motion damping: a pin shoved toward the bowler stops fast
+resetPins(); pins[0].down=true; pins[0].fall=0.5; pins[0].vx=0; pins[0].vy=200; pins[0].x=450; pins[0].y=500; for(let i=0;i<60;i++) integratePins(1/60);
+add('Step 18 — pin shoved toward the bowler (vy 200) stops within 1s', pins[0].vx===0&&pins[0].vy===0?1:0, 1);
+// pit: a fallen pin past the lane's far end is gone
+resetPins(); pins[0].down=true; pins[0].fall=1; pins[0].x=450; pins[0].y=VENUE_LANE_TOP['Greasy Spoon Alley']-10; pins[0].vx=0; pins[0].vy=-50; integratePins(1/60);
+add('Step 18 — fallen pin past the pit line is gone', pins[0].gone?1:0, 1);
+resetPins(); pins[0].down=true; pins[0].gone=true; pins[0].x=300; pins[0].y=500; ballState={x:300,y:500,vx:0,vy:-600,r:27,angle:0,mass:8.16,spin:0,inGutter:false,gone:false}; knockedThisRoll=0; resolveBallPins();
+add('Step 18 — a gone pin is ignored by the ball (no phantom knock)', knockedThisRoll, 0);
+// sub-threshold wobble: a glancing pin-pin hit wobbles, does not fell
+resetPins(); pins[0].down=true; pins[0].vx=7; pins[0].vy=0; pins[1].x=pins[0].x+15; pins[1].y=pins[0].y; knockedThisRoll=1; resolvePinPairs();
+add('Step 18 — glancing hit (impulse ~7) wobbles the neighbour instead of felling it', pins[1].down?0:1, 1);
+add('Step 18 — wobble amplitude is set on the standing pin', pins[1].wobble>0.1?1:0, 1);
+for(let i=0;i<120;i++) integratePins(1/60);
+add('Step 18 — wobble decays to zero within 2s', pins[1].wobble, 0);
+// fallen-pin stopping: no more skating forever
+resetPins(); pins[0].down=true; pins[0].fall=0.5; pins[0].vx=100; pins[0].vy=-50; pins[0].x=450; pins[0].y=500; for(let i=0;i<300;i++) integratePins(1/60);
+add('Step 18 — fallen pin stops dead within 5s (no creep)', pins[0].vx===0&&pins[0].vy===0?1:0, 1);
+// soft gutter-edge stop: no bounce off invisible walls
+resetPins(); pins[0].down=true; pins[0].fall=1; pins[0].vx=-100; pins[0].vy=0; pins[0].x=laneBounds(500).l-30; pins[0].y=500; for(let i=0;i<30;i++) integratePins(1/60);
+add('Step 18 — pin at the gutter edge stops instead of bouncing', pins[0].vx, 0);
+add('Step 18 — pin rests at the gutter edge line', Math.round(pins[0].x*10)/10, Math.round((laneBounds(500).l-25)*10)/10);
+// preserved centre-aim strike rate on the new rack (Park Avenue head 440)
+let paStrikes=0; selectedVenue=VENUES[4]; for(let i=0;i<5;i++){ if(simulateThrow({aim:450,power:1,breed:'bulldog',ball:'tabby',drift:0}).knocked===10) paStrikes++; }
+add('Step 18 — Park Avenue centre throw strikes at least 4 of 5', paStrikes, paStrikes, paStrikes>=4);
+selectedVenue=VENUES[0]; resetPins();
 let pass=0; const rows=[];
 T.forEach(([name,exp,got,ok])=>{ if(ok)pass++; rows.push(`<tr><td>${name}</td><td>${exp}</td><td>${got}</td><td class="${ok?'pass':'fail'}">${ok?'PASS':'FAIL'}</td></tr>`); });
 $('tests').innerHTML=rows.join('');
